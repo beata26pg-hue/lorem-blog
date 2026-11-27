@@ -19,20 +19,32 @@
 </head>
 
 <body>
-    <header ader id="header" class="header">
+    <header ader id="header" class="header container">
         <div class="logo">
             <a href="./">
                 <img src="./assets/images/logo.svg" alt="logo" height="180">
             </a>
         </div>
+        <div class="hero">
+            <div class="text">
+                <p class="label">Innsikt og ideer</p>
+                <h1>Siste artikler fra Lorem Ibsum </h1>
+                <p class="intro-text"> Tanker, veiledninger og inspirasjon om teknologi, web og digital hverdag.</p>
+            </div>
+            <div class="filter-author">
+                <label for="selectAuthor"></label>
+                <select name="author" id="selectAuthor"></select>
+
+            </div>
+        </div>
     </header>
 
     <main class="container">
-        <p class="label">Innsikt og ideer</p>
-        <h1>Siste artikler fra Lorem Ibsum </h1>
-        <p class="intro-text"> Tanker, veiledninger og inspirasjon om teknologi, web og digital hverdag.</p>
+
         <p class="error"></p>
-        <div id="posts"></div>
+        <div id="posts" class="posts-container"></div>
+
+        <div class="pagination"></div>
     </main>
 
     <footer id="footer">

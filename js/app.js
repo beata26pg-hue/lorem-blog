@@ -1,27 +1,39 @@
 
 const APIurl = "https://jsonplaceholder.typicode.com/";
 const errormessage = document.querySelector(".error");
+const postContainer = document.querySelector(".posts-container")
+
+let currentPage = 1;
+const postsPerPage = 12;
+
+let allPosts = [];
+let allPhotos = [];
+let allUsers = [];
+
+
 async function loadPosts() {
     try {
         // All posts
         const getPosts = await fetch(
             APIurl + "posts"
         );
-        const posts = await getPosts.json();
+        allPosts = await getPosts.json();
 
         // All users
         const getUsers = await fetch(
             APIurl + "users"
         );
-        const users = await getUsers.json();
+        allUsers = await getUsers.json();
 
         // All Images
-        const getPhotos = await fetch(
+        getPhotos = await fetch(
             APIurl + "photos"
         );
-        const photos = await getPhotos.json();
-        console.log(posts, users, photos);
-        displayPosts(posts, users, photos);
+        allPhotos = await getPhotos.json();
+        console.log(allPosts, allUsers, allPhotos);
+
+        displayPostsWithPagination();
+        displayAllUsers()
 
     } catch (error) {
         console.error("Error:", error);
@@ -29,7 +41,48 @@ async function loadPosts() {
     }
 }
 
+function displayPostsWithPagination() {
 
+    const startIndex = (currentPage - 1) * postsPerPage;
+    const endIndex = startIndex + postsPerPage;
+
+    const postsToDisplay = allPosts.slice(startIndex, endIndex);
+    console.log("postsToDisplay", postsToDisplay)
+
+    displayPosts(postsToDisplay, allUsers, allPhotos);
+
+    createPageButtons();
+}
+function createPageButtons() {
+
+    const totalPages = Math.ceil(allPosts.length / postsPerPage);
+
+    const pagination = document.querySelector(".pagination");
+
+    pagination.innerHTML = "";
+
+    for (let i = 1; i <= totalPages; i++) {
+
+        const button = document.createElement("button");
+
+        button.textContent = i;
+
+        if (i === currentPage) {
+            button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+            currentPage = i;
+            displayPostsWithPagination();
+            postContainer.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+
+        pagination.appendChild(button);
+    }
+}
 async function loadPost(id) {
     try {
         // Single post
@@ -68,6 +121,7 @@ async function loadPost(id) {
 // Display all posts
 function displayPosts(posts, users, photos) {
     const postsContainer = document.getElementById("posts");
+    console.log(posts, "posts");
 
     postsContainer.innerHTML = "";
 
@@ -90,7 +144,17 @@ function displayPosts(posts, users, photos) {
     });
 }
 
+function displayAllUsers() {
+    const selectAuthor = document.getElementById("selectAuthor");
 
+    allUsers.forEach(user => {
+        const option = document.createElement("option");
+
+        option.value = user.id;
+        option.textContent = user.name;
+        selectAuthor.appendChild(option);
+    });
+}
 // Display single post and comments
 function displayPost(post, comments, user, photo) {
     const postContainer = document.getElementById("post");

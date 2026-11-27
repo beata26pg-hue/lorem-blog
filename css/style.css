@@ -46,7 +46,10 @@
     padding: 0;
 }
 
-html,
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: var(--font-family-sans);
     background-color: var(--color-bg);
@@ -97,6 +100,14 @@ a.back {
     padding: 40px;
 }
 
+header {
+    display: grid;
+}
+
+.posts-container {
+    scroll-margin-top: 20px;
+}
+
 #posts {
     display: grid;
     grid-template-columns: 1fr;
@@ -132,6 +143,10 @@ a.back {
 
 
 @media (min-width: 680px) {
+    header {
+        grid-template-columns: 1fr 3fr;
+    }
+
     #posts {
         grid-template-columns: repeat(2, 1fr);
     }
