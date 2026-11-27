@@ -36,3 +36,20 @@ body {
     background-color: var(--color-bg);
     color: var(--color-text);
 }
+
+.container {
+    max-width: 1440px;
+    margin: 0 auto;
+
+}
+
+#posts {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+
+    article {
+        overflow: hidden;
+    }
+
+}
