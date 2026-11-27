@@ -20,7 +20,7 @@ async function loadPosts() {
             APIurl + "photos"
         );
         const photos = await getPhotos.json();
-
+        console.log(posts, users, photos);
         displayPosts(posts, users, photos);
 
     } catch (error) {
@@ -79,11 +79,10 @@ function displayPosts(posts, users, photos) {
 
         article.innerHTML = `
          <a class="read-more" href="./post.html?postid=${post.id}">
-            <img src="${photo.url}" alt=${photo.title}>
+            <img class="radius-md" src="${photo.url}" alt=${photo.title}>
+            <p class="bold">Skrevet av: ${user.name}</p>
             <h2>${post.title}</h2>
             <p>${post.body}</p>
-            <strong>Skrevet av: ${user.name}</strong>
-            <p>Email: ${user.email}</p>           
                 Les mer
             </a>
         `;
