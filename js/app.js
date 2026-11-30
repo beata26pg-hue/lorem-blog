@@ -1,17 +1,19 @@
 
 const APIurl = "https://jsonplaceholder.typicode.com/";
 const errormessage = document.querySelector(".error");
-const postContainer = document.querySelector(".posts-container")
-
+const postContainer = document.querySelector(".posts-container");
+const readMoreLink = document.getElementsByClassName(".read-more");
+const filterAuthor = document.querySelector("#selectAuthor");
+let filteredPosts = [];
 let currentPage = 1;
-const postsPerPage = 12;
+const postsPerPage = 9;
 
 let allPosts = [];
 let allPhotos = [];
 let allUsers = [];
 
 
-async function loadPosts() {
+async function loadPosts(APIurl) {
     try {
         // All posts
         const getPosts = await fetch(
@@ -30,7 +32,12 @@ async function loadPosts() {
             APIurl + "photos"
         );
         allPhotos = await getPhotos.json();
-        console.log(allPosts, allUsers, allPhotos);
+        //console.log(allPosts, allUsers, allPhotos);
+        //Get saved session for current page
+        filteredPosts = allPosts;
+
+        currentPage = Number(sessionStorage.getItem("currentPage")) || 1;
+        //console.log("current page", currentPage);
 
         displayPostsWithPagination();
         displayAllUsers()
@@ -40,14 +47,12 @@ async function loadPosts() {
         errormessage.innerHTML = "Det har skjedd en feil, prøv igjen senere.";
     }
 }
-
 function displayPostsWithPagination() {
 
     const startIndex = (currentPage - 1) * postsPerPage;
     const endIndex = startIndex + postsPerPage;
 
-    const postsToDisplay = allPosts.slice(startIndex, endIndex);
-    console.log("postsToDisplay", postsToDisplay)
+    const postsToDisplay = filteredPosts.slice(startIndex, endIndex);
 
     displayPosts(postsToDisplay, allUsers, allPhotos);
 
@@ -55,33 +60,38 @@ function displayPostsWithPagination() {
 }
 function createPageButtons() {
 
-    const totalPages = Math.ceil(allPosts.length / postsPerPage);
+    const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
+    const paginationContainers = document.querySelectorAll(".pagination");
 
-    const pagination = document.querySelector(".pagination");
+    paginationContainers.forEach(pagination => {
 
-    pagination.innerHTML = "";
+        pagination.innerHTML = "";
 
-    for (let i = 1; i <= totalPages; i++) {
+        for (let i = 1; i <= totalPages; i++) {
 
-        const button = document.createElement("button");
+            const button = document.createElement("button");
+            button.textContent = i;
 
-        button.textContent = i;
+            if (i === currentPage) {
+                button.classList.add("active");
+            }
 
-        if (i === currentPage) {
-            button.classList.add("active");
-        }
+            button.addEventListener("click", () => {
 
-        button.addEventListener("click", () => {
-            currentPage = i;
-            displayPostsWithPagination();
-            postContainer.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
+                currentPage = i;
+                sessionStorage.setItem("currentPage", currentPage);
+
+                displayPostsWithPagination();
+
+                document.querySelector(".pagination-top").scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
             });
-        });
 
-        pagination.appendChild(button);
-    }
+            pagination.appendChild(button);
+        }
+    });
 }
 async function loadPost(id) {
     try {
@@ -121,7 +131,7 @@ async function loadPost(id) {
 // Display all posts
 function displayPosts(posts, users, photos) {
     const postsContainer = document.getElementById("posts");
-    console.log(posts, "posts");
+    //console.log(posts, "posts");
 
     postsContainer.innerHTML = "";
 
@@ -134,10 +144,12 @@ function displayPosts(posts, users, photos) {
         article.innerHTML = `
          <a class="read-more" href="./post.html?postid=${post.id}">
             <img class="radius-md" src="${photo.url}" alt=${photo.title}>
-            <p class="bold">Skrevet av: ${user.name}</p>
+            <div class="text">
+            <p class="label">Skrevet av: ${user.name}</p>
             <h2>${post.title}</h2>
             <p>${post.body}</p>
-                Les mer
+            <p class="link"> Les mer</p>
+            </div>
             </a>
         `;
         postsContainer.appendChild(article);
@@ -145,33 +157,34 @@ function displayPosts(posts, users, photos) {
 }
 
 function displayAllUsers() {
-    const selectAuthor = document.getElementById("selectAuthor");
 
     allUsers.forEach(user => {
         const option = document.createElement("option");
 
         option.value = user.id;
         option.textContent = user.name;
-        selectAuthor.appendChild(option);
+        filterAuthor.appendChild(option);
     });
 }
 // Display single post and comments
 function displayPost(post, comments, user, photo) {
     const postContainer = document.getElementById("post");
-
+    document.title = "Lorem | " + post.title;
     postContainer.innerHTML = `
-        <article>
+        <div class="post-header">
             <h1>${post.title}</h1>
             <img src="${photo.url}" alt="${photo.title}"/>
-            <p>${post.body}</p>
-            <strong>Skrevet av: ${user.name}</strong>
-            <p>Email: ${user.email}</p>
-        </article>
+            <div class="post-author">
+            <p class="label">Skrevet av: ${user.name}</label>
+            <p class="label">Email: <a href="mailto:${user.email}"> ${user.email}</a></p>
+            </div>
+        </div>
 
         <section>
-            <h3>Kommentarer (${comments.length})</h3>
+        <div class="post-body"><p>${post.body}</p></div>
+            <h2>Kommentarer (${comments.length})</h2>
             ${comments.map(comment => `
-                <article>
+                <article class="comment">
                     <h4>${comment.name}</h4>
                     <p>${comment.body}</p>
                     <small>${comment.email}</small>
@@ -181,11 +194,29 @@ function displayPost(post, comments, user, photo) {
     `;
 }
 
+//filter by author
+
+function filteredPostsByAuthor() {
+
+    const selectedAuthor = filterAuthor.value;
+
+    filteredPosts = allPosts.filter(post => {
+
+        const user = allUsers.find(user => user.id === post.userId);
+
+        return selectedAuthor === "0" ||
+            user.id === Number(selectedAuthor);
+    });
+
+    currentPage = 1;
+    displayPostsWithPagination();
+}
 const params = new URLSearchParams(window.location.search);
 const postId = params.get("postid");
 
 if (postId) {
     loadPost(postId);
 } else {
-    loadPosts();
+    filterAuthor.addEventListener("change", filteredPostsByAuthor);
+    loadPosts(APIurl);
 }

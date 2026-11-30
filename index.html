@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Blogg">
-    <title>Blogg</title>
+    <title>Lorem Ipsum </title>
 
-    <link rel="icon" type="image/png" href="/.assets/images/icons/favicon-96x96.png" sizes="96x96">
-    <link rel="icon" type="image/svg+xml" href="./assets/images/icons/favicon.svg">
-    <link rel="shortcut icon" href="./assets/images/icons/favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/icons/apple-touch-icon.png">
+    <link rel="icon" href="./assets/images/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/icons/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="./assets/images/icons/favicon-48x48.png">
+
 
 
     <link rel="stylesheet" href="./css/style.css">
@@ -28,22 +29,26 @@
         <div class="hero">
             <div class="text">
                 <p class="label">Innsikt og ideer</p>
-                <h1>Siste artikler fra Lorem Ibsum </h1>
-                <p class="intro-text"> Tanker, veiledninger og inspirasjon om teknologi, web og digital hverdag.</p>
-            </div>
-            <div class="filter-author">
-                <label for="selectAuthor"></label>
-                <select name="author" id="selectAuthor"></select>
-
+                <h1>Siste artikler fra Lorem Ipsum </h1>
+                <p class="intro-text">Ledende leverandør av falske data i verden.</p>
             </div>
         </div>
     </header>
 
     <main class="container">
-
         <p class="error"></p>
-        <div id="posts" class="posts-container"></div>
+        <div class="filter">
+            <div class="pagination pagination-top">
+            </div>
+            <div class="filter-author">
+                <label for="selectAuthor">Filter etter forftter</label>
+                <select name="author" id="selectAuthor">
+                    <option value="0">Alle</option>
+                </select>
+            </div>
+        </div>
 
+        <div id="posts" class="posts-container"></div>
         <div class="pagination"></div>
     </main>
 
